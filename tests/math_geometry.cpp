@@ -24,6 +24,12 @@ int main() {
             close(dot(v.normal,v.position),1);
             require(v.color.x>=0.25f && v.color.x<=1,"Color range");
         }
+        const std::array<float,2> uv[] = {{0,1},{1,1},{1,0},{0,0}};
+        for (size_t face = 0; face < 6; ++face) {
+            for (size_t corner = 0; corner < 4; ++corner) {
+                require(cube.vertices[face * 4 + corner].uv == uv[corner], "UV must cover the entire face");
+            }
+        }
         for (size_t i=0;i<cube.indices.size();i+=3) {
             for (size_t j=i;j<i+3;++j) require(cube.indices[j]<cube.vertices.size(),"Invalid index");
             const auto& a=cube.vertices[cube.indices[i]];
@@ -41,11 +47,19 @@ int main() {
                   rotationY(radians(angles.y))*rotationX(radians(angles.x));
         Mat4 product=cameraView(p,angles)*pose;
         for(int r=0;r<4;++r) for(int c=0;c<4;++c) close(product.at(r,c),r==c?1:0);
+        for (Vec3 target : {Vec3{0,0,0}, Vec3{2,0,8}}) {
+            const Mat4 view = lookAt(p, target);
+            const Vec4 origin = transform(view, vec4(p, 1));
+            close(origin.x, 0); close(origin.y, 0); close(origin.z, 0);
+            const Vec4 ahead = transform(view, vec4(target, 1));
+            close(ahead.x, 0); close(ahead.y, 0);
+            close(ahead.z, -std::sqrt(dot(target-p, target-p)));
+        }
         auto m=translation(3,4,5)*rotationZ(radians(90))*scaling(2,3,4);
         Vec4 transformed=transform(m,{1,0,0,1});
         close(transformed.x,3); close(transformed.y,6); close(transformed.z,5);
         for(float pitch:{-89.0f,0.0f,89.0f}) for(float yaw:{-180.0f,0.0f,180.0f})
             close(dot(direction(pitch,yaw),direction(pitch,yaw)),1);
-        std::cout<<"PASS: cube geometry/normals, camera inverse, Vulkan projections, transforms, light directions\n";
+        std::cout<<"PASS: cube geometry/normals/UV, camera inverse, Vulkan projections, transforms, light directions\n";
     } catch(const std::exception& error) { std::cerr<<error.what()<<'\n'; return 1; }
 }

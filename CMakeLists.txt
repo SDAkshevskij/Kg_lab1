@@ -49,6 +49,7 @@ FetchContent_Declare(
 )
 
 find_package(Vulkan REQUIRED)
+find_package(PNG REQUIRED)
 
 set(GLFW_LIBRARY_TYPE STATIC)
 set(GLFW_BUILD_EXAMPLES OFF)
@@ -65,6 +66,7 @@ FetchContent_MakeAvailable(
 target_link_libraries(${PROJECT_NAME} PRIVATE
 	glfw
 	Vulkan::Vulkan
+	PNG::PNG
 	vk-bootstrap::vk-bootstrap
 	GPUOpen::VulkanMemoryAllocator
 )
@@ -103,6 +105,7 @@ if(GLSLC_FOUND)
 
 	compile_shader(cube.vert)
 	compile_shader(cube.frag)
+	compile_shader(shadow.vert)
 	compile_shader(marker.vert)
 	compile_shader(marker.frag)
 

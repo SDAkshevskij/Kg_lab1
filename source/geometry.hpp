@@ -4,7 +4,10 @@
 #include <cstdint>
 
 namespace geometry {
-struct Vertex { math::Vec3 position, normal, color; };
+struct Vertex {
+    math::Vec3 position, normal, color;
+    std::array<float,2> uv;
+};
 struct Cube {
     std::array<Vertex,24> vertices;
     std::array<uint16_t,36> indices;
@@ -17,6 +20,7 @@ inline Cube makeCube() {
 
     const int faces[6][4] = {{0,2,3,1},{4,5,7,6},{0,4,6,2},
                              {1,3,7,5},{0,1,5,4},{2,6,7,3}};
+    const std::array<float,2> uv[] = {{0,1},{1,1},{1,0},{0,0}};
     Cube cube{};
     for (int face=0; face<6; ++face) {
         Vec3 a=corners[faces[face][0]], b=corners[faces[face][1]], c=corners[faces[face][2]];
@@ -26,6 +30,7 @@ inline Cube makeCube() {
             Vertex& vertex = cube.vertices[face*4+j];
             vertex.position = p;
             vertex.normal = normal;
+            vertex.uv = uv[j];
             vertex.color = {0.25f+0.375f*(p.x+1),
                             0.25f+0.375f*(p.y+1),
                             0.25f+0.375f*(p.z+1)};

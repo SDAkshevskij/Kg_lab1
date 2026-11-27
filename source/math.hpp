@@ -117,4 +117,19 @@ inline Mat4 cameraView(Vec3 position, Vec3 degrees) {
            rotationZ(-radians(degrees.z)) * translation(-position.x,-position.y,-position.z);
 }
 
+inline Mat4 lookAt(Vec3 eye, Vec3 target) {
+    const Vec3 forward = normalized(target - eye);
+    const Vec3 up = std::abs(forward.y) > 0.99f ? Vec3{1,0,0} : Vec3{0,1,0};
+    const Vec3 right = normalized(cross(forward, up));
+    const Vec3 axes[] = {right, cross(right, forward), forward * -1.0f};
+    Mat4 view = identity();
+    for (int i = 0; i < 3; ++i) {
+        view.at(i, 0) = axes[i].x;
+        view.at(i, 1) = axes[i].y;
+        view.at(i, 2) = axes[i].z;
+        view.at(i, 3) = -dot(axes[i], eye);
+    }
+    return view;
+}
+
 }

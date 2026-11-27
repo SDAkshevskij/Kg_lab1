@@ -7,5 +7,8 @@ layout(set = 0, binding = 0, std140) uniform SceneData {
     uint pointCount;
     uint spotCount;
     uint lightingEnabled;
-    uint padding;
+    uint texturingEnabled;
+    mat4 lightViewProjection[2];
+    uint sunShadowEnabled;
+    int shadowSpot;
 } scene;
